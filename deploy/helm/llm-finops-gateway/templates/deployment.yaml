@@ -12,7 +12,12 @@ spec:
   template:
     metadata:
       annotations:
+        {{- if .Values.config.enabled }}
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- end }}
+        {{- if not .Values.secret.existingSecret }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -70,17 +75,21 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
           volumeMounts:
+            {{- if .Values.config.enabled }}
             - name: config
               mountPath: /app/config
               readOnly: true
+            {{- end }}
             - name: data
               mountPath: /data
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        {{- if .Values.config.enabled }}
         - name: config
           configMap:
             name: {{ include "llm-finops-gateway.fullname" . }}-config
+        {{- end }}
         - name: data
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
