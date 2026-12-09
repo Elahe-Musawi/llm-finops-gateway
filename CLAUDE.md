@@ -250,6 +250,11 @@ Fixed and merged on 2026-10-28 (PRs #6 and #8), all green since:
 - `cla` skips Dependabot (`if: github.actor != 'dependabot[bot]'`) because `pull_request_target`
   from Dependabot gets no secrets. The bot writes signatures to the orphan branch
   `cla-signatures` (one file, `.cla-signatures/v1/cla.json`). Never merge or delete that branch.
+- Since 2026-12-02 GitHub blocks `pull_request_target` on public repositories by default, and
+  `cla` then ends in a startup failure. The repository has an Actions policy (Settings, Actions,
+  Policies: "Allow pull_request_target for the CLA workflow") scoped to
+  `.github/workflows/cla.yml` that allows `pull_request_target` and `issue_comment`. The CLA
+  action is pinned to a commit.
 - `release` derives a lowercase image name (`ghcr.io/andraskelle/llm-finops-gateway`) in a
   step before the build; `github.repository` keeps the owner's casing and GHCR rejects it.
 - `v0.1.0` was released on 2026-10-28 with this workflow (tag re-pointed to the fixed `main`;
