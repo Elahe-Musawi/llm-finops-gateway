@@ -2,7 +2,8 @@ replicaCount: 1
 image:
   repository: ghcr.io/andraskelle/llm-finops-gateway
   pullPolicy: IfNotPresent
-  # Defaults to the chart appVersion; pin a release tag rather than "latest".
+  # Defaults to "v" + the chart appVersion, the published tag (v0.5.3); pin a release tag
+  # rather than "latest".
   tag: ""
 imagePullSecrets: []
 nameOverride: ""
@@ -38,7 +39,6 @@ env:
   LFG_PRICING_PATH: "/app/config/pricing.yaml"
   LFG_POLICIES_PATH: "/app/config/policies.yaml"
   LFG_KEYS_PATH: "/app/config/keys.yaml"
-  LFG_METRICS_ENABLED: "true"
 # Config files mounted at /app/config. Disabled by default: the image ships the project's
 # price book, policies and an empty keys.yaml (every request gets 401 in api_key mode until
 # keys are added). When enabled, all three files below replace the image's copies, so give

@@ -10,7 +10,9 @@ is called out here.
 ### Added
 - A minimal Helm chart in `deploy/helm/llm-finops-gateway/`: Deployment, Service, Secret,
   PersistentVolumeClaim for the SQLite ledger, optional ConfigMap for the config files and
-  optional Prometheus ServiceMonitor; documented in `docs/deployment.md` (#107).
+  optional Prometheus ServiceMonitor; documented in `docs/deployment.md` and ADR-0038 (#107).
+  The default image tag is `v<appVersion>`; with the SQLite ledger on a volume the Deployment
+  uses `Recreate` and the chart refuses more than one replica. CI lints and renders the chart.
 
 ## [0.5.3] - 2026-11-20
 
