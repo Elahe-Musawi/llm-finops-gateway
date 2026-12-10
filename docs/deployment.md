@@ -102,23 +102,37 @@ covers a disposable Azure OpenAI resource for testing.
 
 ## Deploying on Kubernetes with Helm
 
-A minimal Helm chart is available at [`deploy/helm/llm-finops-gateway/`](../deploy/helm/llm-finops-gateway/) covering a `Deployment`, `Service`, `ConfigMap` (mounted at `/app/config` for `pricing.yaml`, `policies.yaml`, and `keys.yaml`), `Secret` (for `LFG_DATABASE_URL` and the upstream provider API key), optional `PersistentVolumeClaim`, and an optional Prometheus `ServiceMonitor` for `/metrics`.
+A minimal Helm chart is available at [`deploy/helm/llm-finops-gateway/`](../deploy/helm/llm-finops-gateway/) covering a `Deployment`, `Service`, `Secret` (for `LFG_DATABASE_URL` and the upstream provider API key), a `PersistentVolumeClaim` for the SQLite ledger, an optional `ConfigMap` mounted at `/app/config` (`pricing.yaml`, `policies.yaml`, `keys.yaml`), and an optional Prometheus `ServiceMonitor` for `/metrics`.
+
+Without `config.enabled` the pod uses the price book, policies and empty `keys.yaml` shipped in the image. With an empty `keys.yaml`, every request gets `401` in `api_key` mode, so a real deployment sets `config.enabled: true` and provides all three files (see `config/` in this repository for their format).
 
 ### Quick install
 
-Override the database URL, provider API key, and config files in a custom `values.yaml`:
+Override the provider, database URL, API key and config files in a custom `values.yaml`:
 
 ```yaml
 replicaCount: 2
 
 env:
   LFG_PROVIDER: openai_compat
-  LFG_OPENAI_COMPAT_BASE_URL: "[https://api.openai.com/v1](https://api.openai.com/v1)"
+  LFG_OPENAI_COMPAT_BASE_URL: "https://api.openai.com/v1"
 
 secret:
   databaseUrl: "postgresql://gateway:secret@postgres:5432/gateway"
   providerApiKeyEnvName: "LFG_OPENAI_COMPAT_API_KEY"
   providerApiKey: "sk-..."
+
+persistence:
+  enabled: false   # the ledger is in PostgreSQL
+
+config:
+  enabled: true
+  pricing.yaml: |
+    # full price book: version, currency, models
+  policies.yaml: |
+    # teams and budgets
+  keys.yaml: |
+    # key hashes from `llm-finops-gateway keys new`
 
 serviceMonitor:
   enabled: true
@@ -130,4 +144,8 @@ Install the chart:
 helm install llm-finops-gateway ./deploy/helm/llm-finops-gateway -f values.yaml
 ```
 
-For multi-replica deployments (`replicaCount > 1`), use PostgreSQL in `secret.databaseUrl` instead of SQLite and reference a pre-created Secret via `secret.existingSecret` (`database-url` and `provider-api-key`).
+Notes:
+
+- `LFG_PROVIDER: openai_compat` needs `LFG_OPENAI_COMPAT_BASE_URL` as well, or the gateway does not start.
+- For multi-replica deployments (`replicaCount > 1`), use PostgreSQL in `secret.databaseUrl` instead of SQLite, set `persistence.enabled: false`, and prefer a pre-created Secret via `secret.existingSecret` (keys `database-url` and `provider-api-key`) over secrets in a values file.
+- An empty database is migrated when the gateway starts. When upgrading to a release with a new schema revision, run `llm-finops-gateway ledger migrate` first (see [database.md](database.md)).

@@ -7,6 +7,11 @@ is called out here.
 
 ## [Unreleased]
 
+### Added
+- A minimal Helm chart in `deploy/helm/llm-finops-gateway/`: Deployment, Service, Secret,
+  PersistentVolumeClaim for the SQLite ledger, optional ConfigMap for the config files and
+  optional Prometheus ServiceMonitor; documented in `docs/deployment.md` (#107).
+
 ## [0.5.3] - 2026-11-20
 
 A second set of prices for long prompts. No schema revision: a database migrated for 0.5.0
