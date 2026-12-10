@@ -42,6 +42,7 @@ immutable once accepted; a later ADR supersedes an earlier one rather than editi
 | [0035](0035-a-key-can-pin-its-project-and-use-case.md) | A LiteLLM key can pin its project and use case | Accepted |
 | [0036](0036-an-alias-can-name-its-use-case.md) | An alias can name the use case its calls belong to | Accepted |
 | [0037](0037-a-row-can-price-a-long-prompt.md) | A price book row can price a long prompt | Accepted |
+| [0038](0038-a-helm-chart-for-one-gateway.md) | A Helm chart for one gateway | Accepted |
 
 ## Template
 
