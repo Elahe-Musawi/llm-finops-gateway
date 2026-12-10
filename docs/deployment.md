@@ -99,3 +99,35 @@ covers a disposable Azure OpenAI resource for testing.
   the problem, not the teams.
 - `rate(lfg_requests_total{outcome="unpriced"}[1h]) > 0`: somebody is trying a model that is
   not in the price book; usually a sign that a team wants something and should ask.
+
+## Deploying on Kubernetes with Helm
+
+A minimal Helm chart is available at [`deploy/helm/llm-finops-gateway/`](../deploy/helm/llm-finops-gateway/) covering a `Deployment`, `Service`, `ConfigMap` (mounted at `/app/config` for `pricing.yaml`, `policies.yaml`, and `keys.yaml`), `Secret` (for `LFG_DATABASE_URL` and the upstream provider API key), optional `PersistentVolumeClaim`, and an optional Prometheus `ServiceMonitor` for `/metrics`.
+
+### Quick install
+
+Override the database URL, provider API key, and config files in a custom `values.yaml`:
+
+```yaml
+replicaCount: 2
+
+env:
+  LFG_PROVIDER: openai_compat
+  LFG_OPENAI_COMPAT_BASE_URL: "[https://api.openai.com/v1](https://api.openai.com/v1)"
+
+secret:
+  databaseUrl: "postgresql://gateway:secret@postgres:5432/gateway"
+  providerApiKeyEnvName: "LFG_OPENAI_COMPAT_API_KEY"
+  providerApiKey: "sk-..."
+
+serviceMonitor:
+  enabled: true
+```
+
+Install the chart:
+
+```bash
+helm install llm-finops-gateway ./deploy/helm/llm-finops-gateway -f values.yaml
+```
+
+For multi-replica deployments (`replicaCount > 1`), use PostgreSQL in `secret.databaseUrl` instead of SQLite and reference a pre-created Secret via `secret.existingSecret` (`database-url` and `provider-api-key`).

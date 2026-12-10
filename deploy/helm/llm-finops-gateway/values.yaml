@@ -1,0 +1,64 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/andraskelle/llm-finops-gateway
+  pullPolicy: IfNotPresent
+  tag: "latest"
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+podAnnotations: {}
+podLabels: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+service:
+  type: ClusterIP
+  port: 8080
+env:
+  LFG_PROVIDER: "openai_compat"
+  LFG_AUTH_MODE: "api_key"
+  LFG_PRICING_PATH: "/app/config/pricing.yaml"
+  LFG_POLICIES_PATH: "/app/config/policies.yaml"
+  LFG_KEYS_PATH: "/app/config/keys.yaml"
+  LFG_METRICS_ENABLED: "true"
+config:
+  pricing.yaml: |
+    version: "1"
+    models: {}
+  policies.yaml: |
+    teams: {}
+  keys.yaml: |
+    keys: []
+secret:
+  existingSecret: ""
+  databaseUrl: "sqlite:////data/gateway.db"
+  providerApiKeyEnvName: "LFG_OPENAI_COMPAT_API_KEY"
+  providerApiKey: ""
+persistence:
+  enabled: false
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+  path: /metrics
+  labels: {}
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
